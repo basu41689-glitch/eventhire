@@ -1,0 +1,16 @@
+{
+  "name": "EventHire",
+  "short_name": "EventHire",
+  "description": "Find Talent. Hire Confidently. AI-powered event staffing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/images/Event_hire.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/Event_hire.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "categories": ["business", "productivity"],
+  "lang": "en"
+}
