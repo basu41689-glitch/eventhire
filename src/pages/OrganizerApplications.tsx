@@ -22,7 +22,7 @@ export default function OrganizerApplications() {
   useEffect(() => {
     async function loadData() {
       if (!user) return
-      const { data } = await supabase.from('applications').select('*, events!inner(organizer_id, title, venue, city), profiles!inner(full_name, email, avatar_url, ai_score, avg_rating, skills, experience_years)').eq('events.organizer_id', user.id).order('applied_at',{ascending:false})
+      const { data } = await supabase.from('applications').select('*, events!inner(id, organizer_id, title, venue, city), profiles!inner(full_name, email, avatar_url, ai_score, avg_rating, skills, experience_years)').eq('organizer_id', user.id).order('applied_at',{ascending:false})
       setApplications((data as AppWithDetails[]) || []); setLoading(false)
     }
     loadData()

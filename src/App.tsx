@@ -23,8 +23,20 @@ import Messages from './pages/Messages'
 import Notifications from './pages/Notifications'
 import NotFound from './pages/NotFound'
 import ProtectedRoute from './components/ProtectedRoute'
+import { hasRequiredConfig } from './lib/config'
 
 export default function App() {
+  if (!hasRequiredConfig()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+        <div className="max-w-lg rounded-2xl border border-yellow-300 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-xl font-semibold text-gray-900">Configuration required</h1>
+          <p className="mt-2 text-sm text-gray-600">Set your Supabase environment variables before launching EventHire online.</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />

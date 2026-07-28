@@ -7,6 +7,7 @@ import type { Event, Profile, Application } from '../lib/types'
 import { formatCurrency, formatDate, formatTime, cn } from '../lib/utils'
 import Spinner from '../components/Spinner'
 import Avatar from '../components/Avatar'
+import { validateApplicationEligibility } from '../lib/applicationFlow'
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -36,12 +37,47 @@ export default function EventDetail() {
 
   async function handleApply() {
     if (!user || !profile) { navigate('/signup'); return }
-    if (profile.role !== 'worker') { setApplyError('Only workers can apply for events'); return }
+    const eligibility = validateApplicationEligibility({
+      user,
+      profile,
+      event: event ? { id: event.id, organizer_id: event.organizer_id, status: event.status } : null,
+      existingApplication: application,
+    })
+    if (!eligibility.allowed) { setApplyError(eligibility.error || 'Unable to apply right now.'); return }
+
     setApplying(true); setApplyError(null)
-    const { data, error } = await supabase.from('applications').insert({ event_id:id, worker_id:user.id, organizer_id:event?.organizer_id, cover_note:coverNote, status:'applied' }).select().single()
+    const payload = {
+      event_id: id,
+      worker_id: user.id,
+      organizer_id: event?.organizer_id,
+      cover_note: coverNote,
+      status: 'applied',
+      applied_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+    const { data, error } = await supabase.from('applications').insert(payload).select().single()
     setApplying(false)
-    if (error) setApplyError(error.message)
-    else { setApplication(data as Application); setShowApply(false); const { error: notifError } = await supabase.from('notifications').insert({ user_id:event?.organizer_id, type:'application', title:'New Application', body:`${profile.full_name} applied to ${event?.title}`, link:'/organizer/applications' }); if (notifError) {/* notification failed silently — application still succeeded */} }
+    if (error) {
+      if (error.code === '23505') setApplyError('You have already applied to this event.')
+      else setApplyError(error.message)
+      return
+    }
+
+    setApplication(data as Application)
+    setShowApply(false)
+
+    await supabase.from('events').update({ application_count: (event?.application_count ?? 0) + 1 }).eq('id', event?.id)
+
+    const { error: notifError } = await supabase.from('notifications').insert({
+      user_id: event?.organizer_id,
+      type: 'application',
+      title: 'New Application',
+      body: `${profile.full_name} applied to ${event?.title}`,
+      link: '/organizer/applications',
+      read: false,
+      created_at: new Date().toISOString(),
+    })
+    if (notifError) {/* notification failed silently — application still succeeded */}
   }
 
   if (loading) return <Spinner label="Loading event..." />

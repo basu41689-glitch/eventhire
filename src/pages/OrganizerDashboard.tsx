@@ -19,7 +19,7 @@ export default function OrganizerDashboard() {
       if (!user) return
       const [{ data: eventsData, error: eventsError }, { data: appsData, error: appsError }] = await Promise.all([
         supabase.from('events').select('*').eq('organizer_id', user.id).order('created_at',{ascending:false}),
-        supabase.from('applications').select('*, events!inner(organizer_id)').eq('events.organizer_id', user.id).order('applied_at',{ascending:false}).limit(5),
+        supabase.from('applications').select('*').eq('organizer_id', user.id).order('applied_at',{ascending:false}).limit(5),
       ])
       if (eventsError || appsError) { setLoading(false); return }
       setEvents((eventsData as Event[]) || [])
